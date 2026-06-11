@@ -1,0 +1,1465 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>⏰ What Time Is It? — Clase de Inglés</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Baloo+2:wght@400;600;700;800&family=Nunito:wght@400;600;700;800;900&display=swap');
+
+/* ── TOKENS ─────────────────────────────────────── */
+:root {
+  --midnight:  #0F0C29;
+  --deep:      #1A1744;
+  --navy:      #1E2057;
+  --gold:      #FFD166;
+  --coral:     #FF6B6B;
+  --mint:      #06D6A0;
+  --sky:       #4CC9F0;
+  --lavender:  #9B72CF;
+  --rose:      #FF4E8B;
+  --white:     #FFFFFF;
+  --card-bg:   #FFFFFF;
+  --soft:      #F8F7FF;
+  --text:      #1A1744;
+  --muted:     #6B7280;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Nunito', sans-serif;
+  background: var(--midnight);
+  min-height: 100vh;
+  overflow-x: hidden;
+  position: relative;
+}
+
+/* ── STARFIELD ───────────────────────────────────── */
+#starfield {
+  position: fixed; inset: 0;
+  pointer-events: none; z-index: 0;
+  overflow: hidden;
+}
+.star-dot {
+  position: absolute;
+  border-radius: 50%;
+  background: white;
+  animation: twinkle var(--dur, 3s) ease-in-out infinite;
+  animation-delay: var(--delay, 0s);
+}
+@keyframes twinkle {
+  0%,100% { opacity:.15; transform: scale(1); }
+  50%      { opacity:.9;  transform: scale(1.4); }
+}
+.shooting-star {
+  position: absolute;
+  width: 120px; height: 2px;
+  background: linear-gradient(90deg, white, transparent);
+  border-radius: 2px;
+  animation: shoot 4s linear infinite;
+  opacity: 0;
+}
+@keyframes shoot {
+  0%   { opacity:0; transform: translateX(0) translateY(0) rotate(-30deg); }
+  10%  { opacity:1; }
+  50%  { opacity:0; transform: translateX(300px) translateY(150px) rotate(-30deg); }
+  100% { opacity:0; transform: translateX(300px) translateY(150px) rotate(-30deg); }
+}
+
+/* ── LAYOUT ──────────────────────────────────────── */
+.page {
+  position: relative; z-index: 1;
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 20px 14px 80px;
+}
+
+/* ── HERO ────────────────────────────────────────── */
+.hero {
+  background: linear-gradient(135deg, #1A1744 0%, #2D1B69 50%, #11998e 100%);
+  border-radius: 32px;
+  padding: 32px 24px 26px;
+  text-align: center;
+  border: 2px solid rgba(255,209,102,.25);
+  box-shadow: 0 0 60px rgba(155,114,207,.3), 0 20px 60px rgba(0,0,0,.5);
+  margin-bottom: 24px;
+  position: relative;
+  overflow: hidden;
+}
+.hero::before {
+  content:'';
+  position: absolute; inset:0;
+  background: radial-gradient(circle at 70% 30%, rgba(255,209,102,.08) 0%, transparent 60%),
+              radial-gradient(circle at 20% 80%, rgba(76,201,240,.08) 0%, transparent 60%);
+}
+.hero-clock-wrap {
+  position: relative; display: inline-block;
+  margin-bottom: 10px;
+}
+.hero-clock-emoji {
+  font-size: 80px;
+  display: block;
+  animation: clockSpin 10s linear infinite;
+  filter: drop-shadow(0 0 20px rgba(255,209,102,.6));
+}
+@keyframes clockSpin {
+  0%   { transform: rotate(0deg)   scale(1);    }
+  25%  { transform: rotate(5deg)   scale(1.05); }
+  50%  { transform: rotate(0deg)   scale(1);    }
+  75%  { transform: rotate(-5deg)  scale(1.05); }
+  100% { transform: rotate(0deg)   scale(1);    }
+}
+.hero h1 {
+  font-family: 'Baloo 2', cursive;
+  font-size: clamp(26px, 5.5vw, 50px);
+  color: var(--gold);
+  line-height: 1.1;
+  text-shadow: 0 0 30px rgba(255,209,102,.5);
+  margin-bottom: 6px;
+}
+.hero-sub {
+  color: rgba(255,255,255,.75);
+  font-size: 14px; font-weight: 700;
+  background: rgba(255,255,255,.08);
+  border-radius: 20px;
+  display: inline-block;
+  padding: 5px 16px; margin-top: 6px;
+}
+.live-clock {
+  font-family: 'Baloo 2', cursive;
+  font-size: clamp(28px, 6vw, 52px);
+  color: var(--gold);
+  letter-spacing: 3px;
+  text-shadow: 0 0 20px rgba(255,209,102,.7);
+  margin: 10px 0 4px;
+}
+.live-clock-label {
+  font-size: 12px; color: rgba(255,255,255,.5); font-weight: 700;
+  text-transform: uppercase; letter-spacing: 2px;
+}
+.timer-row {
+  display: flex; align-items: center; justify-content: center;
+  gap: 12px; margin-top: 16px; flex-wrap: wrap;
+}
+.timer-box {
+  background: rgba(255,255,255,.1);
+  border: 1.5px solid rgba(255,209,102,.3);
+  border-radius: 14px;
+  padding: 8px 20px;
+  font-family: 'Baloo 2', cursive;
+  font-size: 22px; color: var(--white);
+  min-width: 80px; text-align: center;
+}
+.btn-timer {
+  background: linear-gradient(135deg, var(--gold), #FF9E00);
+  color: var(--midnight); font-weight: 900;
+  border: none; border-radius: 12px;
+  padding: 8px 20px; font-size: 14px;
+  cursor: pointer; transition: all .2s;
+  font-family: 'Nunito', sans-serif;
+}
+.btn-timer:hover { transform: scale(1.05); }
+
+/* ── PROGRESS PILLS ─────────────────────────────── */
+.pills-wrap {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 6px;
+  margin-top: 18px;
+}
+.pill {
+  width: 36px; height: 36px; border-radius: 50%;
+  background: rgba(255,255,255,.1);
+  border: 2px solid rgba(255,255,255,.15);
+  color: rgba(255,255,255,.4);
+  font-size: 14px; font-weight: 800;
+  cursor: pointer; transition: all .3s;
+  display: flex; align-items: center; justify-content: center;
+}
+.pill.active  { background: var(--gold); border-color: var(--gold); color: var(--midnight); transform: scale(1.15); }
+.pill.done    { background: var(--mint); border-color: var(--mint); color: var(--midnight); }
+
+/* ── SECTION CARD ───────────────────────────────── */
+.sec-card {
+  background: var(--card-bg);
+  border-radius: 28px;
+  padding: 26px 22px;
+  box-shadow: 0 12px 50px rgba(0,0,0,.3);
+  margin-bottom: 22px;
+  display: none;
+  animation: fadeUp .45s ease;
+}
+.sec-card.active { display: block; }
+@keyframes fadeUp {
+  from { opacity:0; transform:translateY(28px); }
+  to   { opacity:1; transform:translateY(0); }
+}
+
+/* ── BADGES ─────────────────────────────────────── */
+.badge {
+  display: inline-flex; align-items: center; gap: 6px;
+  border-radius: 20px; padding: 5px 14px;
+  font-weight: 800; font-size: 12px;
+  color: white; text-transform: uppercase; letter-spacing: .5px;
+  margin-bottom: 12px;
+}
+.badge-lesson  { background: linear-gradient(135deg, #4CC9F0, #4361EE); }
+.badge-game    { background: linear-gradient(135deg, #FF6B6B, #FF4E8B); }
+.badge-practice{ background: linear-gradient(135deg, #06D6A0, #118AB2); }
+
+.sec-title {
+  font-family: 'Baloo 2', cursive;
+  font-size: clamp(20px, 4vw, 30px);
+  color: var(--text); margin-bottom: 6px;
+}
+.sec-intro {
+  color: #4B5563; font-size: 15px;
+  line-height: 1.65; margin-bottom: 18px;
+}
+
+/* ── ANALOG CLOCK ────────────────────────────────── */
+.clock-canvas-wrap {
+  display: flex; justify-content: center; margin: 8px 0 16px;
+}
+canvas.analog { border-radius: 50%; cursor: default; max-width: 100%; }
+
+/* ── EXPLANATION BLOCKS ─────────────────────────── */
+.exp-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px; margin: 16px 0;
+}
+.exp-card {
+  border-radius: 18px; padding: 16px 14px; text-align: center;
+  transition: transform .25s; cursor: pointer;
+  box-shadow: 0 4px 16px rgba(0,0,0,.08);
+}
+.exp-card:hover { transform: translateY(-5px); }
+.exp-icon  { font-size: 38px; display: block; margin-bottom: 8px; }
+.exp-en    { font-family: 'Baloo 2', cursive; font-size: 19px; color: var(--text); }
+.exp-es    { font-size: 13px; color: var(--muted); font-weight: 700; margin-top: 2px; }
+.exp-phon  { font-size: 11px; color: #9CA3AF; font-style: italic; margin-top: 2px; }
+.snd-btn   {
+  margin-top: 8px; background: rgba(0,0,0,.06);
+  border: none; border-radius: 50%; width: 34px; height: 34px;
+  font-size: 16px; cursor: pointer; transition: all .2s;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.snd-btn:hover { background: rgba(0,0,0,.12); transform: scale(1.15); }
+
+.ec-gold   { background: linear-gradient(135deg, #FEF3C7, #FDE68A); }
+.ec-sky    { background: linear-gradient(135deg, #E0F2FE, #BAE6FD); }
+.ec-mint   { background: linear-gradient(135deg, #D1FAE5, #A7F3D0); }
+.ec-rose   { background: linear-gradient(135deg, #FCE7F3, #FBCFE8); }
+.ec-lav    { background: linear-gradient(135deg, #EDE9FE, #DDD6FE); }
+.ec-coral  { background: linear-gradient(135deg, #FEE2E2, #FECACA); }
+.ec-teal   { background: linear-gradient(135deg, #CCFBF1, #99F6E4); }
+.ec-indigo { background: linear-gradient(135deg, #E0E7FF, #C7D2FE); }
+
+/* ── PHRASE ROWS ─────────────────────────────────── */
+.phrase-row {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  background: linear-gradient(135deg, #F0F9FF, #E0F2FE);
+  border-radius: 16px; padding: 14px 18px; margin: 9px 0;
+  border-left: 5px solid #4CC9F0; cursor: pointer;
+  transition: transform .2s;
+}
+.phrase-row:hover { transform: translateX(4px); }
+.phrase-en {
+  font-family: 'Baloo 2', cursive;
+  font-size: 20px; color: #1E40AF; flex: 1; min-width: 160px;
+}
+.phrase-es { font-size: 14px; color: #4B5563; font-weight: 700; flex:1; }
+
+/* ── BUTTONS ─────────────────────────────────────── */
+.btn {
+  border: none; border-radius: 14px; padding: 11px 26px;
+  font-family: 'Nunito', sans-serif; font-weight: 800; font-size: 14px;
+  cursor: pointer; transition: all .22s;
+  display: inline-flex; align-items: center; gap: 7px;
+}
+.btn:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,.18); }
+.btn:active { transform: scale(.96); }
+.btn-primary { background: linear-gradient(135deg, #9B72CF, #6366F1); color: white; }
+.btn-success { background: linear-gradient(135deg, #06D6A0, #118AB2); color: white; }
+.btn-orange  { background: linear-gradient(135deg, #FF9E00, #FF6B6B); color: white; }
+.btn-danger  { background: linear-gradient(135deg, #EF4444, #DC2626); color: white; }
+.btn-next {
+  background: linear-gradient(135deg, #FFD166, #FF9E00);
+  color: var(--midnight); font-size: 15px; padding: 14px 30px;
+  border-radius: 18px; width: 100%; justify-content: center; margin-top: 18px;
+  box-shadow: 0 6px 20px rgba(255,209,102,.35);
+}
+
+/* ── SCORE BAR ───────────────────────────────────── */
+.score-bar {
+  display: flex; align-items: center; gap: 14px; flex-wrap: wrap;
+  background: #F9FAFB; border-radius: 14px; padding: 10px 16px;
+  margin-bottom: 14px; font-weight: 800; font-size: 14px; color: #374151;
+}
+.score-val {
+  font-family: 'Baloo 2', cursive; font-size: 26px;
+  background: linear-gradient(135deg, #FF6B6B, #FF4E8B);
+  -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+/* ── INTERACTIVE CLOCK ───────────────────────────── */
+.clock-interactive-wrap {
+  display: flex; flex-direction: column; align-items: center; gap: 12px;
+  margin: 16px 0;
+}
+.clock-display {
+  font-family: 'Baloo 2', cursive; font-size: 40px;
+  color: var(--text); letter-spacing: 2px;
+  background: linear-gradient(135deg, #1A1744, #2D1B69);
+  color: var(--gold); border-radius: 16px; padding: 8px 24px;
+  box-shadow: 0 4px 20px rgba(26,23,68,.2);
+}
+.clock-controls { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.clock-ctrl-btn {
+  background: linear-gradient(135deg, #4CC9F0, #4361EE);
+  color: white; border: none; border-radius: 12px;
+  padding: 10px 18px; font-weight: 800; font-size: 14px;
+  cursor: pointer; transition: all .2s; font-family: 'Nunito', sans-serif;
+}
+.clock-ctrl-btn:hover { transform: scale(1.07); }
+
+/* ── MATCHING ────────────────────────────────────── */
+.match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 14px 0; }
+.match-col  { display: flex; flex-direction: column; gap: 8px; }
+.match-item {
+  background: #F3F4F6; border: 3px solid #E5E7EB;
+  border-radius: 14px; padding: 12px 14px;
+  font-weight: 700; font-size: 14px; cursor: pointer;
+  transition: all .2s; text-align: center; user-select: none;
+}
+.match-item:hover  { background: #EDE9FE; border-color: #8B5CF6; }
+.match-item.sel    { background: #DDD6FE; border-color: #7C3AED; transform: scale(1.04); }
+.match-item.ok     { background: #D1FAE5; border-color: #10B981; color: #065F46; pointer-events:none; }
+.match-item.no     { background: #FEE2E2; border-color: #EF4444; animation: shake .35s; }
+@keyframes shake { 0%,100%{transform:translateX(0)} 30%{transform:translateX(-5px)} 70%{transform:translateX(5px)} }
+
+/* ── MULTIPLE CHOICE ────────────────────────────── */
+.mc-card {
+  background: #F8F7FF; border-radius: 16px; padding: 16px 18px;
+  margin: 12px 0; border-left: 5px solid #9B72CF;
+}
+.mc-q { font-size: 15px; font-weight: 800; color: var(--text); margin-bottom: 10px; }
+.mc-opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.mc-opt {
+  background: white; border: 2px solid #E5E7EB;
+  border-radius: 12px; padding: 8px 16px;
+  font-weight: 700; font-size: 14px; cursor: pointer;
+  transition: all .2s; color: var(--text);
+}
+.mc-opt:hover  { border-color: #4CC9F0; background: #E0F2FE; }
+.mc-opt.ok     { background: #D1FAE5; border-color: #10B981; color: #065F46; }
+.mc-opt.no     { background: #FEE2E2; border-color: #EF4444; color: #991B1B; }
+.mc-opt.locked { pointer-events: none; opacity: .7; }
+
+/* ── FILL BLANKS ─────────────────────────────────── */
+.sentence-row {
+  background: #F9FAFB; border-radius: 14px; padding: 12px 16px;
+  margin: 9px 0; font-size: 15px; font-weight: 700; color: var(--text);
+  display: flex; align-items: center; gap: 7px; flex-wrap: wrap; line-height: 2;
+}
+.blank-inp {
+  border: 3px solid #D1D5DB; border-radius: 10px;
+  padding: 4px 10px; font-size: 14px; font-family: 'Nunito', sans-serif;
+  font-weight: 700; width: 130px; text-align: center; outline: none; transition: all .2s;
+}
+.blank-inp:focus { border-color: #9B72CF; box-shadow: 0 0 0 3px rgba(155,114,207,.18); }
+.blank-inp.ok  { border-color: #10B981; background: #D1FAE5; color: #065F46; }
+.blank-inp.no  { border-color: #EF4444; background: #FEE2E2; color: #991B1B; }
+
+/* ── WORD BANK ───────────────────────────────────── */
+.word-bank {
+  display: flex; flex-wrap: wrap; gap: 8px; margin: 10px 0;
+  background: #FFFBEB; border-radius: 14px; padding: 12px 14px;
+  border: 2px dashed #FCD34D;
+}
+.wchip {
+  background: white; border: 2px solid #E5E7EB;
+  border-radius: 20px; padding: 5px 14px;
+  font-weight: 700; font-size: 13px; cursor: pointer;
+  transition: all .2s;
+}
+.wchip:hover { background: #EDE9FE; border-color: #7C3AED; transform: translateY(-2px); }
+
+/* ── CLOCK DRAWING GAME ──────────────────────────── */
+#drawClockCanvas {
+  border-radius: 50%; cursor: crosshair;
+  box-shadow: 0 8px 30px rgba(155,114,207,.35);
+  max-width: 100%;
+}
+.draw-wrap {
+  display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 14px 0;
+}
+.draw-instructions {
+  background: linear-gradient(135deg, #EDE9FE, #DDD6FE);
+  border-radius: 14px; padding: 12px 18px;
+  font-weight: 700; font-size: 14px; color: #4C1D95; text-align: center;
+  border-left: 4px solid #7C3AED;
+}
+
+/* ── BINGO ───────────────────────────────────────── */
+.bingo-grid {
+  display: grid; grid-template-columns: repeat(4, 1fr);
+  gap: 8px; margin: 14px 0;
+}
+.bingo-cell {
+  background: white; border: 3px solid #E5E7EB;
+  border-radius: 14px; padding: 12px 6px;
+  text-align: center; cursor: pointer; transition: all .25s;
+  font-weight: 800; font-size: 13px; color: var(--text);
+  min-height: 64px; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; gap: 3px;
+}
+.bingo-cell:hover  { border-color: #9B72CF; background: #F3EEFF; }
+.bingo-cell.marked { background: linear-gradient(135deg, #9B72CF, #6366F1); color: white; border-color: #6366F1; transform: scale(1.04); }
+.bingo-cell.called { background: linear-gradient(135deg, #FF6B6B, #FF4E8B); color: white; border-color: #FF4E8B; }
+.bingo-cell.bingo-win { background: linear-gradient(135deg, #FFD166, #FF9E00); color: var(--midnight); border-color: #FF9E00; animation: bingoWin .5s ease; }
+@keyframes bingoWin { 0%,100%{transform:scale(1)} 50%{transform:scale(1.15)} }
+
+.bingo-call-box {
+  background: linear-gradient(135deg, #1A1744, #2D1B69);
+  border-radius: 20px; padding: 20px; text-align: center;
+  color: white; margin: 14px 0;
+  border: 2px solid rgba(255,209,102,.3);
+}
+.bingo-call-time {
+  font-family: 'Baloo 2', cursive; font-size: 36px;
+  color: var(--gold); display: block; margin-bottom: 4px;
+}
+.bingo-call-en {
+  font-family: 'Baloo 2', cursive; font-size: 22px; color: var(--sky);
+}
+
+/* ── WRITING SECTION ─────────────────────────────── */
+.write-card {
+  background: linear-gradient(135deg, #F8F7FF, #EDE9FE);
+  border-radius: 16px; padding: 16px 18px; margin: 12px 0;
+  border-left: 5px solid #9B72CF;
+}
+.write-q { font-size: 15px; font-weight: 800; color: var(--text); margin-bottom: 8px; }
+input.write-inp, textarea.write-ta {
+  width: 100%; border: 3px solid #D1D5DB; border-radius: 12px;
+  padding: 10px 14px; font-size: 14px; font-family: 'Nunito', sans-serif;
+  font-weight: 700; outline: none; transition: border-color .2s;
+  background: white;
+}
+input.write-inp:focus, textarea.write-ta:focus { border-color: #9B72CF; }
+textarea.write-ta { min-height: 80px; resize: vertical; }
+
+/* ── TOAST ───────────────────────────────────────── */
+.toast {
+  position: fixed; bottom: 22px; left: 50%; transform: translateX(-50%);
+  background: white; border-radius: 20px; padding: 12px 22px;
+  box-shadow: 0 10px 40px rgba(0,0,0,.25); z-index: 2000;
+  font-weight: 800; font-size: 15px;
+  display: flex; align-items: center; gap: 9px;
+  opacity: 0; transition: opacity .3s; pointer-events: none;
+  white-space: nowrap;
+}
+.toast.show { opacity: 1; }
+.toast.ok  { border-left: 5px solid #10B981; }
+.toast.err { border-left: 5px solid #EF4444; }
+
+/* ── CONFETTI ────────────────────────────────────── */
+.conf { position: fixed; z-index: 999; pointer-events: none; width: 10px; height: 10px; animation: confFall 2.5s linear forwards; }
+@keyframes confFall { 0%{opacity:1;transform:translateY(0) rotate(0)} 100%{opacity:0;transform:translateY(105vh) rotate(720deg)} }
+
+/* ── HINT BOX ────────────────────────────────────── */
+.hint {
+  background: #FFFBEB; border: 2px solid #FCD34D;
+  border-radius: 12px; padding: 10px 14px;
+  font-size: 14px; color: #92400E; font-weight: 700; margin: 10px 0;
+}
+
+/* ── RESULT MSG ──────────────────────────────────── */
+.res-msg {
+  font-size: 20px; text-align: center; font-weight: 800;
+  padding: 14px; border-radius: 14px; margin: 10px 0;
+}
+.res-msg.ok  { background: #D1FAE5; color: #065F46; }
+.res-msg.err { background: #FEE2E2; color: #991B1B; }
+
+/* ── END SCREEN ──────────────────────────────────── */
+.end-screen { text-align: center; padding: 16px 0; }
+.trophy { font-size: 84px; display: block; animation: trophyDance 1.8s ease-in-out infinite; margin-bottom: 4px; }
+@keyframes trophyDance { 0%,100%{transform:rotate(-8deg)scale(1)} 50%{transform:rotate(8deg)scale(1.12)} }
+.final-score-box {
+  background: linear-gradient(135deg, #1A1744, #2D1B69);
+  border-radius: 22px; padding: 22px; color: white; margin: 16px 0;
+  border: 2px solid rgba(255,209,102,.3);
+}
+.final-score-num {
+  font-family: 'Baloo 2', cursive; font-size: 56px; color: var(--gold);
+}
+
+/* ── DIVIDER ─────────────────────────────────────── */
+.divider { height: 3px; background: linear-gradient(90deg, transparent, #E5E7EB, transparent); border-radius: 2px; margin: 18px 0; }
+
+/* ── RESPONSIVE ──────────────────────────────────── */
+@media(max-width:600px){
+  .exp-grid { grid-template-columns: repeat(2,1fr); }
+  .bingo-grid { grid-template-columns: repeat(3,1fr); }
+  .match-grid { grid-template-columns:1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- STARFIELD -->
+<div id="starfield"></div>
+
+<div class="page">
+
+<!-- ══════════════════════════════════════════════════
+     HERO
+══════════════════════════════════════════════════ -->
+<div class="hero">
+  <div class="hero-clock-wrap">
+    <span class="hero-clock-emoji">⏰</span>
+  </div>
+  <h1>What Time Is It?</h1>
+  <div class="hero-sub">⏰ Aprende a decir la hora en inglés &nbsp;•&nbsp; 👧👦 9–10 años &nbsp;•&nbsp; 🎮 ¡Aprendemos jugando!</div>
+  <div class="live-clock-label">La hora ahora mismo es:</div>
+  <div class="live-clock" id="liveClock">--:--:--</div>
+  <div class="timer-row">
+    <span style="color:rgba(255,255,255,.7);font-weight:700;font-size:14px;">⏱️ Tiempo de clase:</span>
+    <span class="timer-box" id="classTimer">60:00</span>
+    <button class="btn-timer" onclick="toggleTimer()" id="timerBtn">▶ Iniciar</button>
+  </div>
+  <div class="pills-wrap" id="pillsWrap"></div>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     SECCIÓN 1 — INTRODUCCIÓN + VOCABULARIO BASE
+══════════════════════════════════════════════════ -->
+<div class="sec-card active" id="sec1">
+  <span class="badge badge-lesson">📚 Lección 1 de 9</span>
+  <h2 class="sec-title">👋 ¡Bienvenidos a la clase!</h2>
+  <p class="sec-intro">
+    ¡Hola! Hoy vamos a aprender a <strong>decir la hora en inglés</strong> como expertos. 
+    Cuando alguien te pregunta <em>"What time is it?"</em> (¿Qué hora es?), 
+    ¡tú sabrás responder! 🌟<br><br>
+    Primero vamos a conocer los <strong>números importantes</strong> para decir la hora. 
+    ¡Haz clic en cada tarjeta para escuchar la pronunciación! 🔊
+  </p>
+
+  <!-- Reloj analógico en tiempo real -->
+  <div class="clock-canvas-wrap">
+    <canvas id="realClock" width="200" height="200" class="analog"></canvas>
+  </div>
+
+  <h3 style="font-family:'Baloo 2',cursive;font-size:20px;color:var(--text);margin-bottom:10px;">🔢 Números del reloj (Numbers 1–12)</h3>
+  <div class="exp-grid">
+    <div class="exp-card ec-gold" onclick="speak('one')"><span class="exp-icon">1️⃣</span><span class="exp-en">One</span><span class="exp-es">Uno</span><span class="exp-phon">/wʌn/</span><button class="snd-btn" onclick="e(event);speak('one')">🔊</button></div>
+    <div class="exp-card ec-sky" onclick="speak('two')"><span class="exp-icon">2️⃣</span><span class="exp-en">Two</span><span class="exp-es">Dos</span><span class="exp-phon">/tuː/</span><button class="snd-btn" onclick="e(event);speak('two')">🔊</button></div>
+    <div class="exp-card ec-mint" onclick="speak('three')"><span class="exp-icon">3️⃣</span><span class="exp-en">Three</span><span class="exp-es">Tres</span><span class="exp-phon">/θriː/</span><button class="snd-btn" onclick="e(event);speak('three')">🔊</button></div>
+    <div class="exp-card ec-rose" onclick="speak('four')"><span class="exp-icon">4️⃣</span><span class="exp-en">Four</span><span class="exp-es">Cuatro</span><span class="exp-phon">/fɔːr/</span><button class="snd-btn" onclick="e(event);speak('four')">🔊</button></div>
+    <div class="exp-card ec-lav" onclick="speak('five')"><span class="exp-icon">5️⃣</span><span class="exp-en">Five</span><span class="exp-es">Cinco</span><span class="exp-phon">/faɪv/</span><button class="snd-btn" onclick="e(event);speak('five')">🔊</button></div>
+    <div class="exp-card ec-coral" onclick="speak('six')"><span class="exp-icon">6️⃣</span><span class="exp-en">Six</span><span class="exp-es">Seis</span><span class="exp-phon">/sɪks/</span><button class="snd-btn" onclick="e(event);speak('six')">🔊</button></div>
+    <div class="exp-card ec-teal" onclick="speak('seven')"><span class="exp-icon">7️⃣</span><span class="exp-en">Seven</span><span class="exp-es">Siete</span><span class="exp-phon">/ˈsevən/</span><button class="snd-btn" onclick="e(event);speak('seven')">🔊</button></div>
+    <div class="exp-card ec-indigo" onclick="speak('eight')"><span class="exp-icon">8️⃣</span><span class="exp-en">Eight</span><span class="exp-es">Ocho</span><span class="exp-phon">/eɪt/</span><button class="snd-btn" onclick="e(event);speak('eight')">🔊</button></div>
+    <div class="exp-card ec-gold" onclick="speak('nine')"><span class="exp-icon">9️⃣</span><span class="exp-en">Nine</span><span class="exp-es">Nueve</span><span class="exp-phon">/naɪn/</span><button class="snd-btn" onclick="e(event);speak('nine')">🔊</button></div>
+    <div class="exp-card ec-sky" onclick="speak('ten')"><span class="exp-icon">🔟</span><span class="exp-en">Ten</span><span class="exp-es">Diez</span><span class="exp-phon">/ten/</span><button class="snd-btn" onclick="e(event);speak('ten')">🔊</button></div>
+    <div class="exp-card ec-mint" onclick="speak('eleven')"><span class="exp-icon">1️⃣1️⃣</span><span class="exp-en">Eleven</span><span class="exp-es">Once</span><span class="exp-phon">/ɪˈlevən/</span><button class="snd-btn" onclick="e(event);speak('eleven')">🔊</button></div>
+    <div class="exp-card ec-rose" onclick="speak('twelve')"><span class="exp-icon">1️⃣2️⃣</span><span class="exp-en">Twelve</span><span class="exp-es">Doce</span><span class="exp-phon">/twɛlv/</span><button class="snd-btn" onclick="e(event);speak('twelve')">🔊</button></div>
+  </div>
+  <button class="btn btn-next" onclick="goTo(2)">¡Aprendí los números! Siguiente ➡️</button>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     SECCIÓN 2 — CÓMO DECIR LA HORA
+══════════════════════════════════════════════════ -->
+<div class="sec-card" id="sec2">
+  <span class="badge badge-lesson">📚 Lección 2 de 9</span>
+  <h2 class="sec-title">⏰ ¿Cómo se dice la hora en inglés?</h2>
+  <p class="sec-intro">
+    En inglés hay una forma muy sencilla de decir la hora. ¡Lee con atención y escucha cada ejemplo! 🎧
+  </p>
+
+  <div class="hint">
+    🌟 <strong>Fórmula mágica:</strong> <em>It's + hora + o'clock</em><br>
+    <span style="font-size:13px;color:#78350F;">"o'clock" se usa cuando los minutos son 00 (en punto). Se pronuncia: <em>/əˈklɒk/</em></span>
+  </div>
+
+  <!-- Reloj interactivo para mostrar horas -->
+  <div id="teachClockWrap" class="clock-interactive-wrap" style="margin:16px 0;">
+    <canvas id="teachClock" width="220" height="220" class="analog"></canvas>
+    <div class="clock-display" id="teachDisplay">3:00</div>
+    <div style="text-align:center;font-family:'Baloo 2',cursive;font-size:22px;color:#1E40AF;" id="teachPhrase">It's three o'clock</div>
+    <div style="text-align:center;font-size:14px;color:var(--muted);font-weight:700;" id="teachSpanish">🇨🇱 Son las tres en punto</div>
+    <div class="clock-controls">
+      <button class="clock-ctrl-btn" onclick="teachPrev()">◀ Anterior</button>
+      <button class="clock-ctrl-btn" onclick="speak(teachPhrases[teachIdx].audio)">🔊 Escuchar</button>
+      <button class="clock-ctrl-btn" onclick="teachNext()">Siguiente ▶</button>
+    </div>
+  </div>
+
+  <div class="divider"></div>
+  <h3 style="font-family:'Baloo 2',cursive;font-size:19px;color:var(--text);margin-bottom:10px;">📌 Palabras clave</h3>
+  <div class="exp-grid" style="grid-template-columns:repeat(auto-fill,minmax(160px,1fr));">
+    <div class="exp-card ec-gold" onclick="speak('o clock')"><span class="exp-icon">🕐</span><span class="exp-en">o'clock</span><span class="exp-es">en punto</span><span class="exp-phon">/əˈklɒk/</span><button class="snd-btn" onclick="e(event);speak('o clock')">🔊</button></div>
+    <div class="exp-card ec-sky" onclick="speak('What time is it')"><span class="exp-icon">❓</span><span class="exp-en">What time is it?</span><span class="exp-es">¿Qué hora es?</span><span class="exp-phon">/wʌt taɪm ɪz ɪt/</span><button class="snd-btn" onclick="e(event);speak('What time is it')">🔊</button></div>
+    <div class="exp-card ec-mint" onclick="speak(\"It's\")"><span class="exp-icon">💬</span><span class="exp-en">It's...</span><span class="exp-es">Es / Son las...</span><span class="exp-phon">/ɪts/</span><button class="snd-btn" onclick="e(event);speak(\"It's\")">🔊</button></div>
+    <div class="exp-card ec-lav" onclick="speak('half past')"><span class="exp-icon">🕧</span><span class="exp-en">Half past</span><span class="exp-es">Y media</span><span class="exp-phon">/hæf pæst/</span><button class="snd-btn" onclick="e(event);speak('half past')">🔊</button></div>
+    <div class="exp-card ec-rose" onclick="speak('quarter past')"><span class="exp-icon">🕒</span><span class="exp-en">Quarter past</span><span class="exp-es">Y cuarto (15 min)</span><span class="exp-phon">/ˈkwɔːrtər pæst/</span><button class="snd-btn" onclick="e(event);speak('quarter past')">🔊</button></div>
+    <div class="exp-card ec-coral" onclick="speak('quarter to')"><span class="exp-icon">🕔</span><span class="exp-en">Quarter to</span><span class="exp-es">Menos cuarto</span><span class="exp-phon">/ˈkwɔːrtər tuː/</span><button class="snd-btn" onclick="e(event);speak('quarter to')">🔊</button></div>
+  </div>
+
+  <div class="divider"></div>
+  <h3 style="font-family:'Baloo 2',cursive;font-size:19px;color:var(--text);margin-bottom:10px;">🗣️ Ejemplos completos — ¡Haz clic para escuchar!</h3>
+  <div class="phrase-row" onclick="speak('It is one o clock')"><span class="phrase-en">It's one o'clock</span><span class="phrase-es">🇨🇱 Es la una en punto</span><button class="snd-btn" onclick="e(event);speak('It is one o clock')">🔊</button></div>
+  <div class="phrase-row" onclick="speak('It is three o clock')"><span class="phrase-en">It's three o'clock</span><span class="phrase-es">🇨🇱 Son las tres en punto</span><button class="snd-btn" onclick="e(event);speak('It is three o clock')">🔊</button></div>
+  <div class="phrase-row" onclick="speak('It is half past two')"><span class="phrase-en">It's half past two</span><span class="phrase-es">🇨🇱 Son las dos y media</span><button class="snd-btn" onclick="e(event);speak('It is half past two')">🔊</button></div>
+  <div class="phrase-row" onclick="speak('It is quarter past four')"><span class="phrase-en">It's quarter past four</span><span class="phrase-es">🇨🇱 Son las cuatro y cuarto</span><button class="snd-btn" onclick="e(event);speak('It is quarter past four')">🔊</button></div>
+  <div class="phrase-row" onclick="speak('It is quarter to five')"><span class="phrase-en">It's quarter to five</span><span class="phrase-es">🇨🇱 Son las cinco menos cuarto</span><button class="snd-btn" onclick="e(event);speak('It is quarter to five')">🔊</button></div>
+  <div class="phrase-row" onclick="speak('It is seven thirty')"><span class="phrase-en">It's seven thirty</span><span class="phrase-es">🇨🇱 Son las siete y treinta</span><button class="snd-btn" onclick="e(event);speak('It is seven thirty')">🔊</button></div>
+
+  <button class="btn btn-next" onclick="goTo(3)">¡Entendí cómo decir la hora! ➡️</button>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     SECCIÓN 3 — MOMENTOS DEL DÍA
+══════════════════════════════════════════════════ -->
+<div class="sec-card" id="sec3">
+  <span class="badge badge-lesson">📚 Lección 3 de 9</span>
+  <h2 class="sec-title">🌅 Momentos del Día</h2>
+  <p class="sec-intro">
+    En inglés también usamos palabras para decir si es de mañana, tarde o noche. 
+    ¡Aprendamos estos términos importantes! 🌞🌆🌙
+  </p>
+  <div class="exp-grid" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr));">
+    <div class="exp-card ec-gold" onclick="speak('in the morning')"><span class="exp-icon">🌅</span><span class="exp-en">in the morning</span><span class="exp-es">de la mañana (AM)</span><span class="exp-phon">/ɪn ðə ˈmɔːrnɪŋ/</span><button class="snd-btn" onclick="e(event);speak('in the morning')">🔊</button></div>
+    <div class="exp-card ec-sky" onclick="speak('in the afternoon')"><span class="exp-icon">☀️</span><span class="exp-en">in the afternoon</span><span class="exp-es">de la tarde (PM)</span><span class="exp-phon">/ɪn ðə ˌæftərˈnuːn/</span><button class="snd-btn" onclick="e(event);speak('in the afternoon')">🔊</button></div>
+    <div class="exp-card ec-lav" onclick="speak('at night')"><span class="exp-icon">🌙</span><span class="exp-en">at night</span><span class="exp-es">de la noche</span><span class="exp-phon">/æt naɪt/</span><button class="snd-btn" onclick="e(event);speak('at night')">🔊</button></div>
+    <div class="exp-card ec-teal" onclick="speak('noon')"><span class="exp-icon">🌞</span><span class="exp-en">noon</span><span class="exp-es">mediodía (12:00 PM)</span><span class="exp-phon">/nuːn/</span><button class="snd-btn" onclick="e(event);speak('noon')">🔊</button></div>
+    <div class="exp-card ec-rose" onclick="speak('midnight')"><span class="exp-icon">🌑</span><span class="exp-en">midnight</span><span class="exp-es">medianoche (12:00 AM)</span><span class="exp-phon">/ˈmɪdnaɪt/</span><button class="snd-btn" onclick="e(event);speak('midnight')">🔊</button></div>
+  </div>
+  <div class="hint">
+    💡 <strong>Ejemplos con el día:</strong><br>
+    🌅 It's eight o'clock <strong>in the morning</strong> → Son las ocho de la mañana<br>
+    ☀️ It's three o'clock <strong>in the afternoon</strong> → Son las tres de la tarde<br>
+    🌙 It's nine o'clock <strong>at night</strong> → Son las nueve de la noche
+  </div>
+  <button class="btn btn-next" onclick="goTo(4)">¡Listo! Al primer juego 🎮 ➡️</button>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     JUEGO 1 — MEMORAMA RELOJ ↔ HORA
+══════════════════════════════════════════════════ -->
+<div class="sec-card" id="sec4">
+  <span class="badge badge-game">🎮 Juego 1 de 5</span>
+  <h2 class="sec-title">🃏 ¡Memorama de la Hora!</h2>
+  <p class="sec-intro">
+    A la izquierda verás una <strong>hora digital</strong> y a la derecha su 
+    <strong>forma de decirlo en inglés</strong>. ¡Une los pares correctos! 
+    Si aciertas los dos se ponen verdes. ✅
+  </p>
+  <div class="score-bar">
+    <span>⭐ Pares encontrados:</span><span class="score-val" id="mScore">0</span><span>/ 8</span>
+    <span style="margin-left:auto;">🔁 Intentos: <span id="mTries">0</span></span>
+  </div>
+  <div class="match-grid">
+    <div class="match-col" id="mLeft"></div>
+    <div class="match-col" id="mRight"></div>
+  </div>
+  <div id="mResult"></div>
+  <button class="btn btn-orange" onclick="initMatch()" style="margin-top:10px;">🔄 Reiniciar</button>
+  <button class="btn btn-next" id="mNext" style="display:none;" onclick="goTo(5)">¡Siguiente actividad! ➡️</button>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     JUEGO 2 — SELECCIÓN MÚLTIPLE CON RELOJ
+══════════════════════════════════════════════════ -->
+<div class="sec-card" id="sec5">
+  <span class="badge badge-game">🎮 Juego 2 de 5</span>
+  <h2 class="sec-title">🔍 ¿Qué hora muestra el reloj?</h2>
+  <p class="sec-intro">
+    Mira el reloj analógico que aparece en cada pregunta y elige la respuesta correcta en inglés. 
+    ¡Escucha la opción correcta para aprender la pronunciación! 🎧
+  </p>
+  <div class="score-bar">
+    <span>✅ Correctas:</span><span class="score-val" id="mcScore">0</span>
+    <span>/ 7 &nbsp;&nbsp; ❌ Incorrectas:</span><span class="score-val" id="mcWrong" style="background:linear-gradient(135deg,#EF4444,#DC2626);">0</span>
+  </div>
+  <div id="mcContainer"></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+    <button class="btn btn-success" onclick="checkMC()">✅ ¡Revisar todo!</button>
+    <button class="btn btn-orange" onclick="initMC()">🔄 Reiniciar</button>
+  </div>
+  <div id="mcResult" style="margin-top:12px;"></div>
+  <button class="btn btn-next" id="mcNext" style="display:none;" onclick="goTo(6)">¡Siguiente actividad! ➡️</button>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     JUEGO 3 — COMPLETA LA FRASE
+══════════════════════════════════════════════════ -->
+<div class="sec-card" id="sec6">
+  <span class="badge badge-game">🎮 Juego 3 de 5</span>
+  <h2 class="sec-title">✏️ ¡Completa la Frase!</h2>
+  <p class="sec-intro">
+    Escribe la palabra que falta en cada oración. Usa el 
+    <strong>banco de palabras</strong> como ayuda. ¡Luego haz clic en Revisar! 🎯
+  </p>
+  <div class="hint">
+    🏦 <strong>Banco de palabras:</strong>
+    <div class="word-bank" id="wb6" style="margin:8px 0 0;"></div>
+  </div>
+  <div id="fillContainer"></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+    <button class="btn btn-success" onclick="checkFill()">✅ ¡Revisar!</button>
+    <button class="btn btn-orange" onclick="initFill()">🔄 Reiniciar</button>
+  </div>
+  <div id="fillResult" style="margin-top:10px;"></div>
+  <button class="btn btn-next" id="fillNext" style="display:none;" onclick="goTo(7)">¡Siguiente actividad! ➡️</button>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     JUEGO 4 — BINGO DE LA HORA
+══════════════════════════════════════════════════ -->
+<div class="sec-card" id="sec7">
+  <span class="badge badge-game">🎮 Juego 4 de 5</span>
+  <h2 class="sec-title">🎱 ¡BINGO de la Hora!</h2>
+  <p class="sec-intro">
+    El profesor dirá una hora en inglés. Si aparece en tu cartón, ¡márcala! 
+    Cuando tengas <strong>4 en línea</strong> (fila, columna o diagonal) grita <strong>¡BINGO!</strong> 🎉<br>
+    Haz clic en <strong>"¡Llamar hora!"</strong> para que se pronuncie la siguiente hora.
+  </p>
+  <div class="bingo-call-box">
+    <span style="font-size:13px;font-weight:700;opacity:.6;text-transform:uppercase;letter-spacing:1px;">Hora llamada:</span>
+    <span class="bingo-call-time" id="bingoCallTime">---</span>
+    <span class="bingo-call-en" id="bingoCallEn">Presiona "¡Llamar hora!" para empezar</span>
+  </div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px;">
+    <button class="btn btn-primary" onclick="bingoDraw()">🎲 ¡Llamar hora!</button>
+    <button class="btn btn-orange" onclick="initBingo()">🔄 Nuevo cartón</button>
+  </div>
+  <div class="bingo-grid" id="bingoGrid"></div>
+  <div id="bingoResult" style="margin-top:10px;"></div>
+  <button class="btn btn-next" id="bingoNext" style="display:none;" onclick="goTo(8)">¡Siguiente actividad! ➡️</button>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     JUEGO 5 — DIBUJA LAS MANECILLAS
+══════════════════════════════════════════════════ -->
+<div class="sec-card" id="sec8">
+  <span class="badge badge-game">🎮 Juego 5 de 5</span>
+  <h2 class="sec-title">🖊️ ¡Dibuja las Manecillas!</h2>
+  <p class="sec-intro">
+    Te diremos una hora en inglés. 
+    <strong>Haz clic en el reloj</strong> para marcar dónde deben estar las manecillas. 
+    ¡Toca primero el lugar de la hora, luego el de los minutos! 🕐
+  </p>
+  <div class="draw-wrap">
+    <div class="draw-instructions" id="drawInstr">Presiona "Nueva hora" para empezar 🎲</div>
+    <canvas id="drawClockCanvas" width="260" height="260"></canvas>
+    <div style="display:flex;gap:10px;flex-wrap:wrap;justify-content:center;">
+      <button class="btn btn-primary" onclick="newDrawQ()">🎲 Nueva hora</button>
+      <button class="btn btn-success" onclick="checkDraw()">✅ ¡Listo!</button>
+      <button class="btn btn-orange" onclick="resetDraw()">🗑️ Borrar</button>
+    </div>
+    <div id="drawResult" style="font-size:16px;font-weight:800;text-align:center;margin-top:8px;"></div>
+  </div>
+  <button class="btn btn-next" id="drawNext" onclick="goTo(9)">¡Siguiente actividad! ➡️</button>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     SECCIÓN 9 — PRÁCTICA DE ESCRITURA
+══════════════════════════════════════════════════ -->
+<div class="sec-card" id="sec9">
+  <span class="badge badge-practice">✍️ Práctica Final</span>
+  <h2 class="sec-title">✍️ ¡Escribe la Hora en Inglés!</h2>
+  <p class="sec-intro">
+    ¡Ya casi terminas! Ahora vas a escribir tú mismo cómo se dice la hora en inglés. 
+    Lee cada situación y escribe tu respuesta en la cajita. 💪
+  </p>
+
+  <div class="write-card">
+    <div class="write-q">1. 🕑 Son las 2:00 en punto. ¿Cómo lo dices en inglés?</div>
+    <input class="write-inp" id="w1" placeholder="Escribe aquí en inglés..." autocomplete="off">
+    <div style="font-size:12px;color:#9CA3AF;font-weight:600;margin-top:4px;">💡 Pista: "It's _____ o'clock"</div>
+  </div>
+
+  <div class="write-card">
+    <div class="write-q">2. 🕔 Son las 4:30 (cuatro y media). ¿Cómo lo dices?</div>
+    <input class="write-inp" id="w2" placeholder="Escribe aquí en inglés..." autocomplete="off">
+    <div style="font-size:12px;color:#9CA3AF;font-weight:600;margin-top:4px;">💡 Pista: "It's half past ___"</div>
+  </div>
+
+  <div class="write-card">
+    <div class="write-q">3. 🕗 Son las 7:15 (siete y cuarto). ¿Cómo lo dices?</div>
+    <input class="write-inp" id="w3" placeholder="Escribe aquí en inglés..." autocomplete="off">
+    <div style="font-size:12px;color:#9CA3AF;font-weight:600;margin-top:4px;">💡 Pista: "It's quarter past ___"</div>
+  </div>
+
+  <div class="write-card">
+    <div class="write-q">4. 🕙 Son las 9:45 (diez menos cuarto). ¿Cómo lo dices?</div>
+    <input class="write-inp" id="w4" placeholder="Escribe aquí en inglés..." autocomplete="off">
+    <div style="font-size:12px;color:#9CA3AF;font-weight:600;margin-top:4px;">💡 Pista: "It's quarter to ___"</div>
+  </div>
+
+  <div class="write-card">
+    <div class="write-q">5. 🌅 Son las 8:00 de la mañana. Escribe la frase completa en inglés con "in the morning".</div>
+    <input class="write-inp" id="w5" placeholder="Escribe la frase completa aquí..." autocomplete="off">
+  </div>
+
+  <div class="write-card">
+    <div class="write-q">6. 🌙 Son las 11:00 de la noche. Escribe la frase completa en inglés con "at night".</div>
+    <input class="write-inp" id="w6" placeholder="Escribe la frase completa aquí..." autocomplete="off">
+  </div>
+
+  <div class="write-card" style="background:linear-gradient(135deg,#D1FAE5,#A7F3D0);border-left-color:#10B981;">
+    <div class="write-q">7. ⭐ ¡Desafío! Escribe 3 horas diferentes del día en inglés. ¡Usa todo lo que aprendiste!</div>
+    <textarea class="write-ta" id="w7" placeholder="Escribe tus 3 horas aquí... Por ejemplo: It's six o'clock in the morning..."></textarea>
+  </div>
+
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;">
+    <button class="btn btn-primary" onclick="saveW()">💾 Guardar respuestas</button>
+    <button class="btn btn-danger" onclick="clearW()">🗑️ Borrar todo</button>
+  </div>
+  <div id="wMsg" style="margin-top:10px;"></div>
+  <button class="btn btn-next" onclick="goTo(10)">Ver mi resultado final 🏆</button>
+</div>
+
+<!-- ══════════════════════════════════════════════════
+     PANTALLA FINAL
+══════════════════════════════════════════════════ -->
+<div class="sec-card" id="sec10">
+  <div class="end-screen">
+    <span class="trophy">🏆</span>
+    <h2 class="sec-title" style="font-size:30px;text-align:center;">¡FELICIDADES, CAMPEÓN/A!</h2>
+    <p style="font-size:16px;color:#4B5563;line-height:1.7;margin:10px 0 18px;">
+      Completaste la clase de inglés. 🎉<br>
+      Ahora sabes decir la hora en inglés como un verdadero experto. ⏰<br><br>
+      <strong>Recuerda practicar estos 3 secretos:</strong>
+    </p>
+    <div style="display:flex;flex-direction:column;gap:8px;margin-bottom:18px;text-align:left;">
+      <div style="background:#EDE9FE;border-radius:12px;padding:12px 16px;font-weight:700;color:#4C1D95;">
+        🕐 Hora en punto → <em>It's (number) o'clock</em>
+      </div>
+      <div style="background:#D1FAE5;border-radius:12px;padding:12px 16px;font-weight:700;color:#065F46;">
+        🕧 Y media → <em>It's half past (number)</em>
+      </div>
+      <div style="background:#FEF3C7;border-radius:12px;padding:12px 16px;font-weight:700;color:#78350F;">
+        🕒 Y cuarto → <em>It's quarter past (number)</em>
+      </div>
+    </div>
+    <div class="final-score-box">
+      <div style="font-family:'Baloo 2',cursive;font-size:18px;margin-bottom:6px;">⭐ Mi puntaje de hoy:</div>
+      <div class="final-score-num" id="finalNum">--</div>
+      <div style="font-size:14px;opacity:.75;margin-top:4px;" id="finalMsg2">¡Completa los juegos para ver tu puntaje!</div>
+    </div>
+    <div style="display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:10px;">
+      <button class="btn btn-primary" onclick="goTo(1)">🔄 ¡Repetir la clase!</button>
+      <button class="btn btn-orange" onclick="bigConfetti()">🎊 ¡Celebrar!</button>
+    </div>
+  </div>
+</div>
+
+</div><!-- end page -->
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════════════
+   GLOBALS
+═══════════════════════════════════════════════ */
+let curSec = 1;
+const NSEC = 10;
+let scores = { match:0, mc:0, fill:0, bingo:0, draw:0 };
+
+/* ═══════════════════════════════════════════════
+   NAV + STARS
+═══════════════════════════════════════════════ */
+(function buildStars(){
+  const sf = document.getElementById('starfield');
+  for(let i=0;i<120;i++){
+    const d = document.createElement('div'); d.className='star-dot';
+    const s = 1+Math.random()*2.5;
+    d.style.cssText=`width:${s}px;height:${s}px;top:${Math.random()*100}%;left:${Math.random()*100}%;--dur:${2+Math.random()*4}s;--delay:${Math.random()*5}s`;
+    sf.appendChild(d);
+  }
+  for(let i=0;i<3;i++){
+    const s=document.createElement('div'); s.className='shooting-star';
+    s.style.cssText=`top:${5+Math.random()*30}%;left:${Math.random()*60}%;animation-delay:${i*2.5}s;`;
+    sf.appendChild(s);
+  }
+})();
+
+function buildPills(){
+  const w=document.getElementById('pillsWrap'); w.innerHTML='';
+  const labels=['1','2','3','🎮','🎮','🎮','🎮','🎮','✍️','🏆'];
+  for(let i=1;i<=NSEC;i++){
+    const p=document.createElement('button'); p.className='pill'+(i===curSec?' active':i<curSec?' done':'');
+    p.textContent=labels[i-1]; p.title='Sección '+i;
+    p.onclick=(()=>{const n=i;return()=>goTo(n);})();
+    w.appendChild(p);
+  }
+}
+
+function goTo(n){
+  document.getElementById('sec'+curSec).classList.remove('active');
+  curSec=n;
+  const el=document.getElementById('sec'+n);
+  el.classList.add('active');
+  el.scrollIntoView({behavior:'smooth',block:'start'});
+  buildPills();
+  if(n===4) initMatch();
+  if(n===5) initMC();
+  if(n===6) initFill();
+  if(n===7) initBingo();
+  if(n===8) initDraw();
+  if(n===10) showFinal();
+}
+
+/* ═══════════════════════════════════════════════
+   TIMER + LIVE CLOCK
+═══════════════════════════════════════════════ */
+let tVal=3600, tRun=false, tInt;
+function toggleTimer(){
+  tRun=!tRun;
+  document.getElementById('timerBtn').textContent=tRun?'⏸ Pausar':'▶ Continuar';
+  if(tRun) tInt=setInterval(()=>{
+    if(tVal<=0){clearInterval(tInt);return;}
+    tVal--;
+    const m=Math.floor(tVal/60).toString().padStart(2,'0');
+    const s=(tVal%60).toString().padStart(2,'0');
+    document.getElementById('classTimer').textContent=m+':'+s;
+  },1000);
+  else clearInterval(tInt);
+}
+
+function updateLiveClock(){
+  const n=new Date();
+  const h=n.getHours().toString().padStart(2,'0');
+  const m=n.getMinutes().toString().padStart(2,'0');
+  const s=n.getSeconds().toString().padStart(2,'0');
+  document.getElementById('liveClock').textContent=h+':'+m+':'+s;
+}
+setInterval(updateLiveClock,1000); updateLiveClock();
+
+/* ═══════════════════════════════════════════════
+   SPEECH
+═══════════════════════════════════════════════ */
+function speak(t){
+  if(!window.speechSynthesis)return;
+  const u=new SpeechSynthesisUtterance(t);
+  u.lang='en-US'; u.rate=0.82; u.pitch=1.05;
+  const vs=window.speechSynthesis.getVoices();
+  const v=vs.find(x=>x.lang==='en-US')||vs.find(x=>x.lang.startsWith('en'));
+  if(v) u.voice=v;
+  window.speechSynthesis.cancel();
+  window.speechSynthesis.speak(u);
+}
+function e(ev){ ev.stopPropagation(); }
+if(window.speechSynthesis) window.speechSynthesis.onvoiceschanged=()=>{};
+
+/* ═══════════════════════════════════════════════
+   ANALOG CLOCK DRAWER
+═══════════════════════════════════════════════ */
+function drawAnalog(canvas, h, m, opts={}){
+  const ctx=canvas.getContext('2d');
+  const W=canvas.width, R=W/2-4;
+  ctx.clearRect(0,0,W,W);
+  const cx=W/2,cy=W/2;
+
+  // Face
+  const grad=ctx.createRadialGradient(cx,cy,0,cx,cy,R);
+  grad.addColorStop(0,'#FFFBF0'); grad.addColorStop(1,'#F3F0FF');
+  ctx.beginPath(); ctx.arc(cx,cy,R,0,2*Math.PI);
+  ctx.fillStyle=grad; ctx.fill();
+  ctx.strokeStyle='#7C3AED'; ctx.lineWidth=4; ctx.stroke();
+
+  // Numbers
+  ctx.fillStyle='#1A1744'; ctx.font=`bold ${W*0.09}px Nunito,sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle';
+  for(let i=1;i<=12;i++){
+    const a=(i/6)*Math.PI-Math.PI/2;
+    const nr=R*0.78;
+    ctx.fillText(i, cx+nr*Math.cos(a), cy+nr*Math.sin(a));
+  }
+
+  // Tick marks
+  for(let i=0;i<60;i++){
+    const a=(i/30)*Math.PI-Math.PI/2;
+    const r1=i%5===0?R*0.88:R*0.92, r2=R*0.96;
+    ctx.beginPath();
+    ctx.moveTo(cx+r1*Math.cos(a),cy+r1*Math.sin(a));
+    ctx.lineTo(cx+r2*Math.cos(a),cy+r2*Math.sin(a));
+    ctx.strokeStyle=i%5===0?'#4C1D95':'#D1D5DB';
+    ctx.lineWidth=i%5===0?2.5:1; ctx.stroke();
+  }
+
+  // Hour hand
+  const ha=((h%12)+m/60)/6*Math.PI-Math.PI/2;
+  ctx.beginPath(); ctx.moveTo(cx,cy);
+  ctx.lineTo(cx+R*0.52*Math.cos(ha),cy+R*0.52*Math.sin(ha));
+  ctx.strokeStyle='#1A1744'; ctx.lineWidth=W*0.04; ctx.lineCap='round'; ctx.stroke();
+
+  // Minute hand
+  const ma=(m/30)*Math.PI-Math.PI/2;
+  ctx.beginPath(); ctx.moveTo(cx,cy);
+  ctx.lineTo(cx+R*0.72*Math.cos(ma),cy+R*0.72*Math.sin(ma));
+  ctx.strokeStyle='#7C3AED'; ctx.lineWidth=W*0.025; ctx.lineCap='round'; ctx.stroke();
+
+  // Center
+  ctx.beginPath(); ctx.arc(cx,cy,W*0.035,0,2*Math.PI);
+  ctx.fillStyle='#FFD166'; ctx.fill();
+  ctx.strokeStyle='#1A1744'; ctx.lineWidth=2; ctx.stroke();
+}
+
+// Real-time clock
+function tickRealClock(){
+  const n=new Date();
+  const c=document.getElementById('realClock');
+  if(c) drawAnalog(c,n.getHours(),n.getMinutes());
+}
+setInterval(tickRealClock,1000); tickRealClock();
+
+/* ═══════════════════════════════════════════════
+   TEACH CLOCK (interactive lesson)
+═══════════════════════════════════════════════ */
+const teachPhrases=[
+  {h:1,m:0,  display:"1:00",  en:"It's one o'clock",          es:"Son las 1 en punto",          audio:"It's one o'clock"},
+  {h:2,m:30, display:"2:30",  en:"It's half past two",        es:"Son las 2 y media",            audio:"It's half past two"},
+  {h:3,m:15, display:"3:15",  en:"It's quarter past three",   es:"Son las 3 y cuarto",           audio:"It's quarter past three"},
+  {h:4,m:45, display:"4:45",  en:"It's quarter to five",      es:"Son las 5 menos cuarto",       audio:"It's quarter to five"},
+  {h:5,m:0,  display:"5:00",  en:"It's five o'clock",         es:"Son las 5 en punto",           audio:"It's five o'clock"},
+  {h:6,m:30, display:"6:30",  en:"It's half past six",        es:"Son las 6 y media",            audio:"It's half past six"},
+  {h:7,m:15, display:"7:15",  en:"It's quarter past seven",   es:"Son las 7 y cuarto",           audio:"It's quarter past seven"},
+  {h:8,m:0,  display:"8:00",  en:"It's eight o'clock",        es:"Son las 8 en punto",           audio:"It's eight o'clock"},
+  {h:9,m:45, display:"9:45",  en:"It's quarter to ten",       es:"Son las 10 menos cuarto",      audio:"It's quarter to ten"},
+  {h:12,m:0, display:"12:00", en:"It's twelve o'clock (noon)",es:"Son las 12 (mediodía)",        audio:"It's twelve o'clock. Noon."},
+];
+let teachIdx=2;
+function renderTeach(){
+  const p=teachPhrases[teachIdx];
+  const c=document.getElementById('teachClock');
+  drawAnalog(c,p.h,p.m);
+  document.getElementById('teachDisplay').textContent=p.display;
+  document.getElementById('teachPhrase').textContent=p.en;
+  document.getElementById('teachSpanish').textContent='🇨🇱 '+p.es;
+  speak(p.audio);
+}
+function teachNext(){ teachIdx=(teachIdx+1)%teachPhrases.length; renderTeach(); }
+function teachPrev(){ teachIdx=(teachIdx-1+teachPhrases.length)%teachPhrases.length; renderTeach(); }
+window.addEventListener('load',()=>{ setTimeout(()=>{ const c=document.getElementById('teachClock'); if(c) drawAnalog(c,3,0); },200); });
+
+/* ═══════════════════════════════════════════════
+   GAME 1 — MATCHING
+═══════════════════════════════════════════════ */
+const matchData=[
+  {digital:"1:00",  en:"It's one o'clock",         audio:"It's one o'clock"},
+  {digital:"2:30",  en:"It's half past two",        audio:"It's half past two"},
+  {digital:"3:15",  en:"It's quarter past three",   audio:"It's quarter past three"},
+  {digital:"4:45",  en:"It's quarter to five",      audio:"It's quarter to five"},
+  {digital:"6:00",  en:"It's six o'clock",          audio:"It's six o'clock"},
+  {digital:"7:30",  en:"It's half past seven",      audio:"It's half past seven"},
+  {digital:"9:00",  en:"It's nine o'clock",         audio:"It's nine o'clock"},
+  {digital:"11:15", en:"It's quarter past eleven",  audio:"It's quarter past eleven"},
+];
+function shuffle(a){return [...a].sort(()=>Math.random()-.5);}
+
+let mSel=null, mDone=0, mTr=0;
+function initMatch(){
+  mSel=null; mDone=0; mTr=0;
+  document.getElementById('mScore').textContent='0';
+  document.getElementById('mTries').textContent='0';
+  document.getElementById('mResult').innerHTML='';
+  document.getElementById('mNext').style.display='none';
+  const L=document.getElementById('mLeft'), R=document.getElementById('mRight');
+  L.innerHTML=''; R.innerHTML='';
+  shuffle(matchData).forEach(p=>{
+    const d=document.createElement('div'); d.className='match-item';
+    d.dataset.key=p.digital; d.dataset.side='L'; d.textContent=p.digital;
+    d.onclick=function(){mClick(this);}; L.appendChild(d);
+  });
+  shuffle(matchData).forEach(p=>{
+    const d=document.createElement('div'); d.className='match-item';
+    d.dataset.key=p.digital; d.dataset.side='R'; d.textContent=p.en;
+    d.onclick=function(){mClick(this);}; R.appendChild(d);
+  });
+}
+function mClick(el){
+  if(el.classList.contains('ok')) return;
+  if(mSel===el){ el.classList.remove('sel'); mSel=null; return; }
+  if(!mSel){ el.classList.add('sel'); mSel=el; return; }
+  mTr++; document.getElementById('mTries').textContent=mTr;
+  if(mSel.dataset.key===el.dataset.key && mSel.dataset.side!==el.dataset.side){
+    [mSel,el].forEach(x=>{x.classList.remove('sel');x.classList.add('ok');x.onclick=null;});
+    const p=matchData.find(x=>x.digital===el.dataset.key);
+    if(p) speak(p.audio);
+    mDone++; document.getElementById('mScore').textContent=mDone;
+    miniConf(); showToast('✅ ¡Correcto!','ok');
+    mSel=null;
+    if(mDone===matchData.length){
+      scores.match=Math.max(0,15-mTr+matchData.length);
+      document.getElementById('mResult').innerHTML='<div class="res-msg ok">🎉 ¡Completaste el memorama! ¡Eres increíble!</div>';
+      document.getElementById('mNext').style.display='flex';
+    }
+  } else {
+    [mSel,el].forEach(x=>{x.classList.add('no');});
+    showToast('❌ ¡Intenta de nuevo!','err');
+    const s=mSel, e2=el;
+    setTimeout(()=>{[s,e2].forEach(x=>x.classList.remove('no','sel'));},700);
+    mSel=null;
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   GAME 2 — MULTIPLE CHOICE (clock images)
+═══════════════════════════════════════════════ */
+const mcData=[
+  {h:1, m:0,  opts:["It's one o'clock","It's two o'clock","It's half past one","It's twelve o'clock"],               correct:0},
+  {h:2, m:30, opts:["It's two o'clock","It's half past two","It's quarter past two","It's half past three"],           correct:1},
+  {h:3, m:15, opts:["It's three o'clock","It's quarter to three","It's quarter past three","It's half past three"],    correct:2},
+  {h:4, m:45, opts:["It's quarter past four","It's half past four","It's four o'clock","It's quarter to five"],        correct:3},
+  {h:6, m:0,  opts:["It's six o'clock","It's half past six","It's seven o'clock","It's five o'clock"],                 correct:0},
+  {h:9, m:30, opts:["It's nine o'clock","It's half past ten","It's half past nine","It's quarter past nine"],          correct:2},
+  {h:11,m:15, opts:["It's eleven o'clock","It's quarter to eleven","It's half past eleven","It's quarter past eleven"],correct:3},
+];
+let mcAns={};
+function initMC(){
+  mcAns={};
+  document.getElementById('mcScore').textContent='0';
+  document.getElementById('mcWrong').textContent='0';
+  document.getElementById('mcResult').innerHTML='';
+  document.getElementById('mcNext').style.display='none';
+  const c=document.getElementById('mcContainer'); c.innerHTML='';
+  mcData.forEach((q,i)=>{
+    const div=document.createElement('div'); div.className='mc-card';
+    // mini canvas
+    const id='mcc_'+i;
+    div.innerHTML=`<div class="mc-q">${i+1}. ¿Qué hora muestra este reloj? <canvas id="${id}" width="120" height="120" style="border-radius:50%;vertical-align:middle;margin-left:8px;box-shadow:0 4px 14px rgba(155,114,207,.25)"></canvas></div><div class="mc-opts" id="mco_${i}"></div>`;
+    q.opts.forEach((opt,j)=>{
+      const btn=document.createElement('button'); btn.className='mc-opt';
+      btn.textContent=opt;
+      btn.onclick=function(){
+        document.querySelectorAll(`#mco_${i} .mc-opt`).forEach(b=>{b.style.borderColor='';b.style.background='';});
+        this.style.borderColor='#9B72CF'; this.style.background='#EDE9FE';
+        mcAns[i]=j; speak(opt);
+      };
+      div.querySelector('#mco_'+i).appendChild(btn);
+    });
+    c.appendChild(div);
+    setTimeout(()=>{ const cv=document.getElementById(id); if(cv) drawAnalog(cv,q.h,q.m); },80);
+  });
+}
+function checkMC(){
+  let ok=0, no=0;
+  mcData.forEach((q,i)=>{
+    document.querySelectorAll(`#mco_${i} .mc-opt`).forEach((btn,j)=>{
+      btn.classList.add('locked');
+      btn.style.borderColor=''; btn.style.background='';
+      if(j===q.correct) btn.classList.add('ok');
+      else if(mcAns[i]===j&&j!==q.correct) btn.classList.add('no');
+    });
+    if(mcAns[i]===q.correct) ok++; else no++;
+  });
+  scores.mc=ok;
+  document.getElementById('mcScore').textContent=ok;
+  document.getElementById('mcWrong').textContent=no;
+  const pct=Math.round(ok/mcData.length*100);
+  const msg=ok>=6?`<div class="res-msg ok">⭐ ¡Fantástico! ${ok}/${mcData.length} correctas. ¡Eres un maestro del reloj!</div>`:
+                  `<div class="res-msg err">📝 ${ok}/${mcData.length} correctas (${pct}%). ¡Revisa las rojas y sigue practicando!</div>`;
+  document.getElementById('mcResult').innerHTML=msg;
+  if(ok>=5){ document.getElementById('mcNext').style.display='flex'; miniConf(); }
+}
+
+/* ═══════════════════════════════════════════════
+   GAME 3 — FILL IN THE BLANKS
+═══════════════════════════════════════════════ */
+const fillData=[
+  {before:"It's",          blank:"one",          after:"o'clock in the morning.",        ans:"one",          hint:"1:00 AM"},
+  {before:"It's half past",blank:"three",         after:"in the afternoon.",              ans:"three",        hint:"3:30 PM"},
+  {before:"It's",          blank:"quarter past",  after:"seven at night.",                ans:"quarter past", hint:"7:15 PM"},
+  {before:"It's",          blank:"twelve",        after:"o'clock. It's noon!",            ans:"twelve",       hint:"12:00 PM"},
+  {before:"It's quarter",  blank:"to",            after:"nine in the morning.",           ans:"to",           hint:"8:45 AM"},
+  {before:"It's half",     blank:"past",          after:"ten at night.",                  ans:"past",         hint:"10:30 PM"},
+  {before:"It's",          blank:"eight",         after:"o'clock in the morning.",        ans:"eight",        hint:"8:00 AM"},
+  {before:"It's",          blank:"midnight",      after:". Go to sleep! 😴",             ans:"midnight",     hint:"12:00 AM"},
+];
+const bankW=["one","three","quarter past","twelve","to","past","eight","midnight"];
+function initFill(){
+  const wb=document.getElementById('wb6'); wb.innerHTML='';
+  bankW.forEach(w=>{
+    const c=document.createElement('div'); c.className='wchip';
+    c.textContent=w; c.onclick=()=>speak(w); wb.appendChild(c);
+  });
+  const fc=document.getElementById('fillContainer'); fc.innerHTML='';
+  fillData.forEach((it,i)=>{
+    const r=document.createElement('div'); r.className='sentence-row';
+    r.innerHTML=`<span style="font-size:17px;font-weight:900;color:#9B72CF;">${i+1}.</span>
+      <span>${it.before}</span>
+      <input class="blank-inp" id="fb${i}" placeholder="..." type="text" autocomplete="off" spellcheck="false">
+      <span>${it.after}</span>
+      <small style="color:#9CA3AF;font-size:12px;">(${it.hint})</small>`;
+    fc.appendChild(r);
+  });
+  document.getElementById('fillResult').innerHTML='';
+  document.getElementById('fillNext').style.display='none';
+}
+function checkFill(){
+  let ok=0;
+  fillData.forEach((it,i)=>{
+    const inp=document.getElementById('fb'+i);
+    const v=(inp.value||'').trim().toLowerCase();
+    inp.classList.remove('ok','no');
+    if(v===it.ans.toLowerCase()){ inp.classList.add('ok'); ok++; }
+    else if(v!=='') inp.classList.add('no');
+  });
+  scores.fill=ok;
+  const msg=ok===fillData.length?`<div class="res-msg ok">🎉 ¡Perfecto! Todas correctas (${ok}/${fillData.length})</div>`:
+    `<div class="res-msg err">📝 ${ok}/${fillData.length} correctas. ¡Corrige las rojas!</div>`;
+  document.getElementById('fillResult').innerHTML=msg;
+  if(ok>=fillData.length-2){ document.getElementById('fillNext').style.display='flex'; miniConf(); }
+}
+
+/* ═══════════════════════════════════════════════
+   GAME 4 — BINGO
+═══════════════════════════════════════════════ */
+const allTimes=[
+  {t:"1:00", en:"It's one o'clock"},
+  {t:"2:00", en:"It's two o'clock"},
+  {t:"3:00", en:"It's three o'clock"},
+  {t:"4:00", en:"It's four o'clock"},
+  {t:"5:00", en:"It's five o'clock"},
+  {t:"6:00", en:"It's six o'clock"},
+  {t:"7:00", en:"It's seven o'clock"},
+  {t:"8:00", en:"It's eight o'clock"},
+  {t:"9:00", en:"It's nine o'clock"},
+  {t:"10:00",en:"It's ten o'clock"},
+  {t:"11:00",en:"It's eleven o'clock"},
+  {t:"12:00",en:"It's twelve o'clock"},
+  {t:"2:30", en:"It's half past two"},
+  {t:"4:30", en:"It's half past four"},
+  {t:"6:30", en:"It's half past six"},
+  {t:"8:30", en:"It's half past eight"},
+];
+let bingoCard=[], bingoCalled=[], bingoQueue=[];
+function initBingo(){
+  bingoCalled=[]; bingoQueue=shuffle(allTimes);
+  bingoCard=shuffle(allTimes).slice(0,12);
+  document.getElementById('bingoResult').innerHTML='';
+  document.getElementById('bingoNext').style.display='none';
+  document.getElementById('bingoCallTime').textContent='---';
+  document.getElementById('bingoCallEn').textContent='Presiona "¡Llamar hora!" para empezar';
+  renderBingoGrid();
+}
+function renderBingoGrid(){
+  const g=document.getElementById('bingoGrid'); g.innerHTML='';
+  bingoCard.forEach((item)=>{
+    const cell=document.createElement('div'); cell.className='bingo-cell';
+    cell.dataset.time=item.t;
+    const isCalled=bingoCalled.some(x=>x.t===item.t);
+    if(isCalled) cell.classList.add('marked');
+    cell.innerHTML=`<span style="font-size:17px;font-weight:900;">${item.t}</span><span style="font-size:10px;font-weight:700;opacity:.65;">${item.en.replace("It's ","")}</span>`;
+    cell.onclick=function(){ if(isCalled){ cell.classList.toggle('called'); } };
+    g.appendChild(cell);
+  });
+}
+function bingoDraw(){
+  if(bingoQueue.length===0){ showToast('¡Se llamaron todas las horas!','ok'); return; }
+  const item=bingoQueue.shift(); bingoCalled.push(item);
+  document.getElementById('bingoCallTime').textContent=item.t;
+  document.getElementById('bingoCallEn').textContent=item.en;
+  speak(item.en);
+  renderBingoGrid();
+  // Check bingo (4 in a row in 4x3 grid)
+  const cols=4, rows=3;
+  const marks=bingoCard.map(c=>bingoCalled.some(x=>x.t===c.t));
+  let bingo=false;
+  // rows
+  for(let r=0;r<rows;r++){
+    if(marks.slice(r*cols,(r+1)*cols).every(Boolean)){ bingo=true; break; }
+  }
+  // cols
+  if(!bingo) for(let c=0;c<cols;c++){
+    let col=true; for(let r=0;r<rows;r++) if(!marks[r*cols+c]){col=false;break;}
+    if(col){bingo=true;break;}
+  }
+  if(bingo){
+    scores.bingo=15; bigConfetti();
+    document.getElementById('bingoResult').innerHTML='<div class="res-msg ok">🎉 ¡¡¡BINGO!!! ¡Ganaste! 🏆</div>';
+    document.getElementById('bingoNext').style.display='flex';
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   GAME 5 — DRAW THE HANDS
+═══════════════════════════════════════════════ */
+const drawQs=[
+  {h:3,m:0,  display:"3:00",  en:"It's three o'clock"},
+  {h:6,m:30, display:"6:30",  en:"It's half past six"},
+  {h:9,m:15, display:"9:15",  en:"It's quarter past nine"},
+  {h:12,m:45,display:"12:45", en:"It's quarter to one"},
+  {h:2,m:0,  display:"2:00",  en:"It's two o'clock"},
+  {h:5,m:30, display:"5:30",  en:"It's half past five"},
+  {h:8,m:15, display:"8:15",  en:"It's quarter past eight"},
+  {h:1,m:45, display:"1:45",  en:"It's quarter to two"},
+];
+let drawQ=null, drawClicks=[], drawAttempts=0;
+
+function initDraw(){
+  drawQ=null; drawClicks=[]; drawAttempts=0;
+  document.getElementById('drawResult').textContent='';
+  document.getElementById('drawNext').style.display='none';
+  drawBlankClock();
+}
+function drawBlankClock(){
+  const c=document.getElementById('drawClockCanvas');
+  const ctx=c.getContext('2d'); const W=c.width, R=W/2-4, cx=W/2, cy=W/2;
+  ctx.clearRect(0,0,W,W);
+  const grad=ctx.createRadialGradient(cx,cy,0,cx,cy,R);
+  grad.addColorStop(0,'#FFFBF0'); grad.addColorStop(1,'#F3F0FF');
+  ctx.beginPath(); ctx.arc(cx,cy,R,0,2*Math.PI);
+  ctx.fillStyle=grad; ctx.fill();
+  ctx.strokeStyle='#7C3AED'; ctx.lineWidth=4; ctx.stroke();
+  ctx.fillStyle='#1A1744'; ctx.font=`bold ${W*0.085}px Nunito,sans-serif`; ctx.textAlign='center'; ctx.textBaseline='middle';
+  for(let i=1;i<=12;i++){
+    const a=(i/6)*Math.PI-Math.PI/2, nr=R*0.78;
+    ctx.fillText(i,cx+nr*Math.cos(a),cy+nr*Math.sin(a));
+  }
+  for(let i=0;i<60;i++){
+    const a=(i/30)*Math.PI-Math.PI/2, r1=i%5===0?R*0.88:R*0.92, r2=R*0.96;
+    ctx.beginPath(); ctx.moveTo(cx+r1*Math.cos(a),cy+r1*Math.sin(a));
+    ctx.lineTo(cx+r2*Math.cos(a),cy+r2*Math.sin(a));
+    ctx.strokeStyle=i%5===0?'#4C1D95':'#D1D5DB'; ctx.lineWidth=i%5===0?2.5:1; ctx.stroke();
+  }
+  ctx.beginPath(); ctx.arc(cx,cy,W*0.035,0,2*Math.PI); ctx.fillStyle='#FFD166'; ctx.fill();
+}
+function newDrawQ(){
+  drawQ=drawQs[Math.floor(Math.random()*drawQs.length)];
+  drawClicks=[];
+  document.getElementById('drawInstr').textContent=`🕐 Dibuja: "${drawQ.en}" → ${drawQ.display}`;
+  speak(drawQ.en);
+  drawBlankClock();
+  document.getElementById('drawResult').textContent='Haz clic en el reloj para marcar la hora y los minutos ☝️';
+  document.getElementById('drawNext').style.display='none';
+}
+function resetDraw(){
+  drawClicks=[];
+  drawBlankClock();
+  document.getElementById('drawResult').textContent='';
+}
+
+document.getElementById('drawClockCanvas').addEventListener('click',function(ev){
+  if(!drawQ) return;
+  const c=this, rect=c.getBoundingClientRect();
+  const x=(ev.clientX-rect.left)*(c.width/rect.width);
+  const y=(ev.clientY-rect.top)*(c.height/rect.height);
+  const cx2=c.width/2, cy2=c.height/2;
+  let angle=Math.atan2(y-cy2,x-cx2)+Math.PI/2;
+  if(angle<0) angle+=2*Math.PI;
+  const hour12=Math.round(angle/(2*Math.PI)*12);
+  const min=Math.round(angle/(2*Math.PI)*60);
+  if(drawClicks.length<2){
+    drawClicks.push({angle,hour12:hour12%12||12,min:min%60});
+    drawClickPreview();
+    if(drawClicks.length===2) document.getElementById('drawResult').textContent='Ahora haz clic en ✅ para revisar';
+    else document.getElementById('drawResult').textContent='Un clic más para los minutos ✌️';
+  }
+});
+
+function drawClickPreview(){
+  drawBlankClock();
+  const c=document.getElementById('drawClockCanvas');
+  const ctx=c.getContext('2d'), W=c.width, R=W/2-4, cx=W/2, cy=W/2;
+  drawClicks.forEach((cl,idx)=>{
+    const a=cl.angle-Math.PI/2;
+    const len=idx===0?R*0.5:R*0.7;
+    ctx.beginPath(); ctx.moveTo(cx,cy);
+    ctx.lineTo(cx+len*Math.cos(a),cy+len*Math.sin(a));
+    ctx.strokeStyle=idx===0?'#1A1744':'#7C3AED';
+    ctx.lineWidth=idx===0?W*0.04:W*0.025; ctx.lineCap='round'; ctx.stroke();
+  });
+}
+
+function checkDraw(){
+  if(!drawQ){ showToast('Primero presiona "Nueva hora" 🎲','err'); return; }
+  if(drawClicks.length<2){ showToast('¡Haz clic 2 veces en el reloj primero!','err'); return; }
+  const hClick=drawClicks[0].hour12;
+  const mClick=Math.round(drawClicks[1].angle/(2*Math.PI)*60)%60;
+  const hOk=Math.abs(hClick-drawQ.h)<=1||Math.abs(hClick-drawQ.h)===11;
+  const mTol=drawQ.m===0?10:8;
+  const mOk=Math.min(Math.abs(mClick-drawQ.m),60-Math.abs(mClick-drawQ.m))<=mTol;
+  drawAttempts++;
+  if(hOk&&mOk){
+    scores.draw=(scores.draw||0)+5;
+    document.getElementById('drawResult').textContent='✅ ¡Correcto! ¡Muy bien! 🌟';
+    drawAnalog(document.getElementById('drawClockCanvas'),drawQ.h,drawQ.m);
+    miniConf();
+    setTimeout(()=>{document.getElementById('drawNext').style.display='flex';},800);
+  } else {
+    document.getElementById('drawResult').textContent='❌ Casi... ¡Inténtalo de nuevo! Escucha la hora otra vez 🔊';
+    speak(drawQ.en);
+    drawClicks=[];
+    setTimeout(drawBlankClock,1200);
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   WRITING
+═══════════════════════════════════════════════ */
+function saveW(){
+  const ids=['w1','w2','w3','w4','w5','w6','w7'];
+  const n=ids.filter(id=>(document.getElementById(id).value||'').trim()!=='').length;
+  const m=document.getElementById('wMsg');
+  if(n===0){ m.innerHTML='<div class="res-msg err">✏️ ¡Escribe al menos una respuesta!</div>'; return; }
+  m.innerHTML=`<div class="res-msg ok">💾 ¡Guardado! Completaste ${n}/7 ejercicios. ¡Excelente!</div>`;
+  if(n>=4) miniConf();
+}
+function clearW(){
+  ['w1','w2','w3','w4','w5','w6','w7'].forEach(id=>{ const e=document.getElementById(id); if(e) e.value=''; });
+  document.getElementById('wMsg').innerHTML='';
+}
+
+/* ═══════════════════════════════════════════════
+   FINAL SCORE
+═══════════════════════════════════════════════ */
+function showFinal(){
+  const tot=scores.match+scores.mc+scores.fill+scores.bingo+(scores.draw||0);
+  document.getElementById('finalNum').textContent=tot+' ⭐';
+  document.getElementById('finalMsg2').textContent=tot>=35?'🏆 ¡INCREÍBLE! ¡Eres un maestro del tiempo!':tot>=20?'🌟 ¡Muy bien! ¡Sigue practicando!':'💪 ¡Buen esfuerzo! ¡La práctica hace al maestro!';
+  bigConfetti();
+}
+
+/* ═══════════════════════════════════════════════
+   TOAST + CONFETTI
+═══════════════════════════════════════════════ */
+function showToast(msg,type='ok'){
+  const t=document.getElementById('toast');
+  t.textContent=msg; t.className='toast '+type+' show';
+  setTimeout(()=>t.classList.remove('show'),2400);
+}
+function miniConf(){
+  const cols=['#FFD166','#FF6B6B','#06D6A0','#9B72CF','#4CC9F0','#FF4E8B'];
+  for(let i=0;i<14;i++){
+    const d=document.createElement('div'); d.className='conf';
+    d.style.cssText=`left:${15+Math.random()*70}%;top:-10px;background:${cols[i%cols.length]};border-radius:${Math.random()>.5?'50%':'2px'};animation-duration:${1.4+Math.random()*1.2}s;animation-delay:${Math.random()*.25}s;`;
+    document.body.appendChild(d); setTimeout(()=>d.remove(),3000);
+  }
+}
+function bigConfetti(){
+  const cols=['#FFD166','#FF6B6B','#06D6A0','#9B72CF','#4CC9F0','#FF4E8B','#FFFFFF'];
+  for(let i=0;i<50;i++){
+    setTimeout(()=>{
+      const d=document.createElement('div'); d.className='conf';
+      d.style.cssText=`left:${Math.random()*100}%;top:-12px;width:${7+Math.random()*9}px;height:${7+Math.random()*9}px;background:${cols[i%cols.length]};border-radius:${Math.random()>.5?'50%':'2px'};animation-duration:${1.8+Math.random()*2}s;`;
+      document.body.appendChild(d); setTimeout(()=>d.remove(),4000);
+    },i*55);
+  }
+}
+
+/* ═══════════════════════════════════════════════
+   INIT
+═══════════════════════════════════════════════ */
+window.addEventListener('load',()=>{
+  buildPills();
+  if(window.speechSynthesis) window.speechSynthesis.getVoices();
+});
+</script>
+</body>
+</html>
